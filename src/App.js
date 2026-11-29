@@ -223,6 +223,64 @@ export default function App() {
   const filteredLeads = useMemo(() => leads.filter(l => `${l.name} ${l.phone} ${l.location} ${l.id} ${l.assigned}`.toLowerCase().includes(search.toLowerCase())), [leads, search]);
 
   function addLead(e) { e.preventDefault(); const lead = { ...leadForm, id:uid('LD'), budget:Number(leadForm.budget || 0), assigned:leadForm.assigned || (session.role === 'employee' ? session.name : employees[0]?.name) || 'Unassigned', createdBy:session.uid }; setLeads(prev => [lead, ...prev]); setLeadForm({ name:'', phone:'', email:'', source:'Website', budget:'', location:'', type:'2 BHK', status:'New', assigned:'', next:'Today', notes:'' }); setLeadFormOpen(false); setToast('Lead created successfully'); }
+  
+  
+async function importLeads(importedLeads) {
+  if (!['owner', 'superadmin'].includes(session.role)) {
+    setToast('Lead import karne ki permission sirf Owner aur Super Admin ko hai.');
+    return;
+  }
+
+  if (!Array.isArray(importedLeads) || !importedLeads.length) {
+    setToast('Import karne ke liye koi valid lead nahi mili.');
+    return;
+  }
+
+  if (importedLeads.length > 400) {
+    setToast('Ek baar mein maximum 400 leads import karein.');
+    return;
+  }
+
+  const existingPhones = new Set(
+    leads.map(lead => String(lead.phone || '').replace(/\D/g, ''))
+  );
+
+  const newLeads = importedLeads
+    .filter(item => {
+      const phone = String(item.phone || '').replace(/\D/g, '');
+      return item.name && phone && !existingPhones.has(phone);
+    })
+    .map(item => ({
+      name: String(item.name || '').trim(),
+      phone: String(item.phone || '').trim(),
+      email: String(item.email || '').trim(),
+      source: String(item.source || 'Imported').trim(),
+      budget: Number(String(item.budget || '').replace(/[^\d.]/g, '')) || 0,
+      location: String(item.location || '').trim(),
+      type: String(item.type || '2 BHK').trim(),
+      status: 'New',
+      assigned: session.role === 'employee'
+        ? session.name
+        : String(item.assigned || 'Unassigned').trim(),
+      next: 'Today',
+      notes: String(item.notes || ''),
+      id: uid('LD'),
+      createdBy: session.uid,
+      importSource: 'File Import',
+      createdAt: new Date().toISOString()
+    }));
+
+  if (!newLeads.length) {
+    setToast('Koi nayi valid lead nahi mili. Duplicate phone numbers bhi check karein.');
+    return;
+  }
+
+  setLeads(previous => [...newLeads, ...previous]);
+  setToast(`${newLeads.length} leads import ke liye bhej di gayi hain.`);
+}
+
+
+
   function updateLead(id, changes) { setLeads(prev => prev.map(l => l.id === id ? { ...l, ...changes } : l)); setToast('Lead updated'); }
   async function addEmployee(e) {
     e.preventDefault();
@@ -402,7 +460,11 @@ export default function App() {
       <div className="content">
         {isSuper ? <SuperAdminPage page={page} companies={companies} setPage={setPage} onCreateCompanyOwner={createCompanyWithOwner} onResetOwnerPassword={resetOwnerPassword} onOpenCompany={(c)=>{setActiveCompanyId(c.id);setPage('Dashboard');setToast(`Workspace preview: ${c.name}`)}}/> : <>
           {page==='Dashboard' && <Dashboard company={company} leads={leads} employees={visibleEmployees} attendance={todayAttendance} overdue={overdue} properties={properties} setPage={setPage} money={money} />}
-          {page==='Leads' && <LeadsPage leads={filteredLeads} allLeads={leads} employees={employees} onAdd={()=>setLeadFormOpen(true)} onUpdate={updateLead} search={search} money={money} />}
+          
+          {/* {page==='Leads' && <LeadsPage leads={filteredLeads} allLeads={leads} employees={employees} onAdd={()=>setLeadFormOpen(true)} onUpdate={updateLead} search={search} money={money} />}
+           */}
+
+           {page==='Leads' && <LeadsPage leads={filteredLeads} allLeads={leads} employees={employees} onAdd={()=>setLeadFormOpen(true)} onUpdate={updateLead} onImport={importLeads} search={search} money={money} />}
           {page==='Follow-ups' && <FollowUpsPage leads={leads} updateLead={updateLead} onSchedule={scheduleFollowUp} onEnableBrowserAlerts={enableBrowserAlerts} />}
           {page==='Customers' && <CustomersPage leads={leads} />}
           {page==='Properties' && <PropertiesPage properties={properties} onAdd={session.role==='owner' || activeCompanyId ? ()=>setPropertyFormOpen(true) : null} money={money} />}
