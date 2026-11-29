@@ -17,7 +17,7 @@ export default function Login({ onLogin, authMessage, authLoading }) {
     <section className="login-left">
       <div className="brand login-brand"><div className="brand-logo">N<span>+</span></div><div className="brand-text"><strong>NISS TECHNOLOGY<span>.</span></strong><small>REAL ESTATE CRM</small></div></div>
       <div className="login-hero">
-        <span className="pill light">RIHAOS REALTOR WORKSPACE</span>
+        <span className="pill light">Real State WORKSPACE</span>
         <h1>Every opportunity.<br/><em>One smarter workspace.</em></h1>
         <p>A connected real-estate CRM for leads, properties, team operations, site visits and sales — built by NISS Technology.</p>
         <div className="hero-points"><span>✓ Lead pipeline & follow-ups</span><span>✓ Property & booking workflow</span><span>✓ Attendance, payroll & reports</span></div>
@@ -35,8 +35,8 @@ export default function Login({ onLogin, authMessage, authLoading }) {
         <label className="login-input-label">Password<div className="password-wrap"><input autoComplete="current-password" type={showPassword?'text':'password'}  value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" required/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide':'Show'}</button></div></label>
         {authMessage && <div className="login-error" role="alert">{authMessage}</div>}
         <button className="btn primary login-btn" disabled={authLoading}>{authLoading?'Please wait…':'Secure sign in'} <span>→</span></button>
-        <div className="demo-credentials"><b>Demo login credentials</b><div><span>Super Admin</span><code>admin@estateflow.demo</code><code>Demo@123</code></div><div><span>Company Owner</span><code>owner@rihaos.demo</code><code>Owner@123</code></div><div><span>Employee</span><code>employee@rihaos.demo</code><code>Staff@123</code></div><small>Demo only — data stays in this browser, not in a shared cloud database.</small></div><div className="login-warning"><span>ⓘ</span><p><b>New company?</b><br/>Only Super Admin can create company workspaces and Owner accounts. Contact your platform administrator for login access.</p></div>
-        <div className="login-bottom-note">NISS TECHNOLOGY <span>•</span> RIHAOS REALTOR</div>
+        {/* <div className="demo-credentials"><b>Demo login credentials</b><div><span>Super Admin</span><code>admin@estateflow.demo</code><code>Demo@123</code></div><div><span>Company Owner</span><code>owner@rihaos.demo</code><code>Owner@123</code></div><div><span>Employee</span><code>employee@rihaos.demo</code><code>Staff@123</code></div><small>Demo only — data stays in this browser, not in a shared cloud database.</small></div><div className="login-warning"><span>ⓘ</span><p><b>New company?</b><br/>Only Super Admin can create company workspaces and Owner accounts. Contact your platform administrator for login access.</p></div>
+        <div className="login-bottom-note">NISS TECHNOLOGY <span>•</span> RIHAOS REALTOR</div> */}
       </form>
     </section>
   </main>;
